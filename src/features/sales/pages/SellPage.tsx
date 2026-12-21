@@ -128,7 +128,7 @@ export default function SellPage() {
   );
 
   return (
-    <main className='bg-notice lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-5 xl:grid-cols-[minmax(0,1fr)_380px]'>
+    <main className='mx-auto max-w-6xl bg-notice lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-5 xl:grid-cols-[minmax(0,1fr)_380px]'>
       <section className='px-5 py-6 pb-28 lg:pb-6'>
         <SellHeader businessName={profile?.businessName} search={search} onSearchChange={setSearch} />
 

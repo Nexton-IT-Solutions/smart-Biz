@@ -1,14 +1,16 @@
 import { BanknotesIcon, CubeIcon, ExclamationTriangleIcon, PlusIcon, ShoppingCartIcon, TagIcon } from '@heroicons/react/24/outline';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import StatCard from '../../../components/ui/StatCard';
 import LoadError from '../../../components/ui/LoadError';
 import Skeleton from '../../../components/ui/Skeleton';
 import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../../../components/ui/formStyles';
+import { initialsOf } from '../../../lib/initials';
 import { formatMoney, totalCost } from '../../../lib/money';
 import { PATHS } from '../../../routes/paths';
 import { useAuth } from '../../auth/useAuth';
 import { useProducts } from '../../products/hooks';
+import ProfileEditDialog from '../../profile/components/ProfileEditDialog';
 import { usePermissions, useProfile } from '../../profile/hooks';
 import { useSales } from '../../sales/hooks';
 import { useStaff } from '../../staff/hooks';
@@ -28,6 +30,10 @@ export default function DashboardPage() {
   const { products, error, refetch } = useProducts();
   const { sales } = useSales({});
   const { staff } = useStaff(isOwner);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [editProfileOpen, setEditProfileOpen] = useState(false);
+  const profilePopoverRef = useRef<HTMLDivElement>(null);
+  const profileTriggerRef = useRef<HTMLButtonElement>(null);
 
   const stats = useMemo(() => {
     const active = (products ?? []).filter((product) => product.active);
@@ -59,14 +65,78 @@ export default function DashboardPage() {
   const fullName = profile?.fullName ?? session?.fullName;
   const firstName = fullName?.split(/\s+/)[0];
 
+  useEffect(() => {
+    if (!profileOpen) return;
+
+    function handlePointerDown(event: PointerEvent) {
+      if (event.target instanceof Node && !profilePopoverRef.current?.contains(event.target)) setProfileOpen(false);
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setProfileOpen(false);
+        profileTriggerRef.current?.focus();
+      }
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [profileOpen]);
+
   return (
     <main className='mx-auto max-w-6xl px-5 py-8'>
-      <p className='text-sm text-muted'>{profile?.businessName}</p>
-      <h1 className='mt-1 text-[22px] font-extrabold wrap-anywhere'>
-        {greeting()}
-        {firstName ? `, ${firstName}` : ''}
-      </h1>
-      <p className='mt-1 text-muted'>Here’s what’s happening in your shop today.</p>
+      <div className='flex items-start justify-between gap-4'>
+        <div className='min-w-0'>
+          <p className='text-sm text-muted'>{profile?.businessName}</p>
+          <h1 className='mt-1 text-[22px] font-extrabold wrap-anywhere'>
+            {greeting()}
+            {firstName ? `, ${firstName}` : ''}
+          </h1>
+          <p className='mt-1 text-muted'>Here’s what’s happening in your shop today.</p>
+        </div>
+        <div ref={profilePopoverRef} className='relative shrink-0'>
+          <button
+            ref={profileTriggerRef}
+            type='button'
+            onClick={() => setProfileOpen((open) => !open)}
+            aria-label='Toggle profile details'
+            aria-expanded={profileOpen}
+            aria-controls='dashboard-profile-popover'
+            className='grid size-10 place-items-center rounded-full bg-brand-400 text-sm font-extrabold text-white transition hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900'
+          >
+            {fullName ? initialsOf(fullName) : '?'}
+          </button>
+          {profileOpen && (
+            <div
+              id='dashboard-profile-popover'
+              role='region'
+              aria-label='Profile details'
+              className='absolute right-0 top-full z-30 mt-2 w-72 max-w-[calc(100vw-2.5rem)] rounded-xl border border-line bg-surface p-4 text-left shadow-lg'
+            >
+              <p className='font-bold wrap-anywhere'>{fullName ?? 'Profile'}</p>
+              <p className='mt-1 break-all text-sm text-muted'>{profile?.email ?? session?.email ?? 'Loading profile...'}</p>
+              {profile?.businessName && <p className='mt-2 text-sm text-muted'>{profile.businessName}</p>}
+              {profile?.phone && <p className='mt-1 text-sm text-muted'>{profile.phone}</p>}
+              {profile?.location && <p className='mt-1 text-sm text-muted'>{profile.location}</p>}
+              <button
+                type='button'
+                onClick={() => {
+                  setProfileOpen(false);
+                  setEditProfileOpen(true);
+                }}
+                className='mt-3 block rounded-lg bg-notice px-3 py-2 text-center text-sm font-semibold text-brand-900 transition hover:bg-brand-400/20 focus-visible:outline-2 focus-visible:outline-brand-900'
+              >
+                Edit profile
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
 
       <div className='mt-6 flex flex-wrap gap-3'>
         <Link to={PATHS.sell} className={`${PRIMARY_BUTTON_CLASS} sm:w-auto`}>
@@ -168,6 +238,7 @@ export default function DashboardPage() {
           </div>
         </>
       )}
+      {editProfileOpen && <ProfileEditDialog onClose={() => setEditProfileOpen(false)} />}
     </main>
   );
 }

@@ -41,7 +41,7 @@ export default function CustomersPage() {
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   return (
-    <main className='mx-auto max-w-4xl px-5 py-8 pb-28'>
+    <main className='mx-auto max-w-6xl px-5 py-8 pb-28'>
       <div className='flex flex-wrap items-center justify-between gap-3'>
         <h1 className='text-[22px] font-extrabold'>Customers</h1>
         <Link

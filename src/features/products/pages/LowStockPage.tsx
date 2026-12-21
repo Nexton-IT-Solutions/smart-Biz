@@ -8,7 +8,7 @@ export default function LowStockPage() {
   const { isOwner } = usePermissions();
 
   return (
-    <main className='mx-auto max-w-4xl px-5 py-8'>
+    <main className='mx-auto max-w-6xl px-5 py-8'>
       <h1 className='text-[22px] font-extrabold'>Low stock</h1>
 
       {products ? (

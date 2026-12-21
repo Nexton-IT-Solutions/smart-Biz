@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import LoadError from '../../../components/ui/LoadError';
 import Skeleton from '../../../components/ui/Skeleton';
-import { PRIMARY_BUTTON_CLASS } from '../../../components/ui/formStyles';
 import { initialsOf } from '../../../lib/initials';
 import { staffDetailPath } from '../../../routes/paths';
 import AddCashierDialog from '../components/AddCashierDialog';
@@ -38,12 +37,7 @@ export default function StaffPage() {
 
   return (
     <main className='mx-auto max-w-4xl px-5 py-8 pb-28'>
-      <div className='flex flex-wrap items-center justify-between gap-3'>
-        <h1 className='text-[22px] font-extrabold'>Staff</h1>
-        <button type='button' onClick={() => setAddingCashier(true)} className={`${PRIMARY_BUTTON_CLASS} min-h-11 w-auto px-4`}>
-          <PlusIcon aria-hidden className='mr-1.5 size-5' /> Add cashier
-        </button>
-      </div>
+      <h1 className='text-[22px] font-extrabold'>Staff</h1>
 
       {isLoading ? (
         <div role='status' className='mt-6'>
@@ -81,6 +75,16 @@ export default function StaffPage() {
           ))}
         </ul>
       )}
+
+      <button
+        type='button'
+        onClick={() => setAddingCashier(true)}
+        aria-label='Add cashier'
+        title='Add cashier'
+        className='fixed bottom-6 right-6 z-40 grid size-12 place-items-center rounded-full bg-brand-900 text-white shadow-lg transition hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900'
+      >
+        <PlusIcon aria-hidden className='size-6' />
+      </button>
 
       {addingCashier && <AddCashierDialog onClose={() => setAddingCashier(false)} />}
     </main>

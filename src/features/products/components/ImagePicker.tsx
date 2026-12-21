@@ -25,18 +25,21 @@ export default function ImagePicker({ file, currentUrl, error, onPick, onRemoveC
 
   return (
     <div className='min-w-0'>
-      <label htmlFor='image' className={LABEL_CLASS}>
+      <p className={LABEL_CLASS}>
         Picture <span className='font-normal text-faint'>(optional)</span>
-      </label>
-      <p className='mt-1 text-xs text-muted'>Take a photo or pick from your gallery — we resize it to fit 1 MB.</p>
-      <div className='mt-2 flex flex-wrap items-center gap-4'>
-        <ProductImage src={preview ?? currentUrl} className='size-24' />
-        <div className='min-w-0'>
+      </p>
+      <div className='mt-2'>
+        <label className='flex min-h-32 cursor-pointer items-center gap-4 rounded-xl border border-dashed border-line bg-field p-4 transition hover:border-brand-900 focus-within:border-brand-900 focus-within:ring-4 focus-within:ring-brand-400/25'>
+          <ProductImage src={preview ?? currentUrl} className='size-24' />
+          <span className='min-w-0'>
+            <span className='block font-semibold text-brand-700'>Click to upload</span>
+            <span className='mt-1 block text-sm text-muted'>Take a photo or pick from your gallery — we resize it to fit 1 MB.</span>
+          </span>
           <input
             id='image'
             type='file'
             accept={IMAGE_TYPES.join(',')}
-            className='max-w-full text-sm'
+            className='sr-only'
             onChange={async (event) => {
               const picked = event.target.files?.[0];
               // so choosing the same file again still counts
@@ -53,12 +56,12 @@ export default function ImagePicker({ file, currentUrl, error, onPick, onRemoveC
               }
             }}
           />
-          {(file || currentUrl) && (
-            <button type='button' onClick={() => (file ? onPick(null, '') : onRemoveCurrent())} className={`block min-h-11 text-sm ${LINK_CLASS}`}>
-              {file ? 'Discard new picture' : 'Remove picture'}
-            </button>
-          )}
-        </div>
+        </label>
+        {(file || currentUrl) && (
+          <button type='button' onClick={() => (file ? onPick(null, '') : onRemoveCurrent())} className={`mt-1 block min-h-11 text-sm ${LINK_CLASS}`}>
+            {file ? 'Discard new picture' : 'Remove picture'}
+          </button>
+        )}
       </div>
       <FieldError id='image-error' message={error} />
     </div>

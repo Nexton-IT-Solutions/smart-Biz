@@ -7,7 +7,6 @@ import {
   ExclamationTriangleIcon,
   HomeIcon,
   ShoppingCartIcon,
-  UserCircleIcon,
   UserGroupIcon,
   UsersIcon,
 } from '@heroicons/react/24/outline';
@@ -31,7 +30,6 @@ const BASE_LINKS: SidebarLink[] = [
   { to: PATHS.products, label: 'Products', icon: CubeIcon },
   { to: PATHS.lowStock, label: 'Low stock', icon: ExclamationTriangleIcon },
   { to: PATHS.customers, label: 'Customers', icon: UsersIcon },
-  { to: PATHS.profile, label: 'Profile', icon: UserCircleIcon },
 ];
 
 // shown so the shape of the panel is clear, but there is no more screen yet,
