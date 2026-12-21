@@ -1,0 +1,49 @@
+@import 'tailwindcss';
+
+/* design tokens: components use these names, never raw colours */
+@theme {
+  /* the one typeface: Plus Jakarta Sans, loaded in index.html */
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, Roboto, sans-serif;
+
+  --color-brand-900: #1b4332;
+  --color-brand-700: #2d6a4f;
+  /* sage green: focus rings, active tabs, badges */
+  --color-brand-400: #52b788;
+
+  --color-ink: #111827;
+  --color-muted: #6b7280;
+  --color-faint: #9ca3af;
+  --color-surface: #ffffff;
+  --color-field: #f9fafb;
+  --color-notice: #f0f2f1;
+  --color-line: #e5e7eb;
+  --color-danger: #b91c1c;
+  --color-warn: #b45309;
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  /* body text runs 15px; titles and labels set their own size where used */
+  font-size: 15px;
+}
+
+/* honour reduced motion: no slide-ups, bumps or count animations */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* faint squares behind the brand panel */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
